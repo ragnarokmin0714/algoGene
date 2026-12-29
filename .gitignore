@@ -1,0 +1,25 @@
+# dependencies
+node_modules/
+
+# build
+dist/
+.astro/
+.wrangler/
+*.tsbuildinfo
+
+# copied from node_modules by scripts/copy-pyodide.ts
+public/pyodide/
+
+# tests
+test-results/
+playwright-report/
+blob-report/
+
+# env and local
+.env
+.env.*
+!.env.example
+.dev.vars
+.DS_Store
+.vscode/
+.idea/
