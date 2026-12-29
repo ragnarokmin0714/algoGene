@@ -47,6 +47,17 @@ test('a wrong answer shows the input, both answers and what was printed', async 
   await expect(verdict.locator('pre')).toHaveText('<b>target</b> 355\n')
 })
 
+test('a syntax error never points at a line that does not exist', async ({ page }) => {
+  await openLab(page, 'JavaScript')
+  // 結尾要換行：停在只有 } 的那一行，編輯器會重排它的縮排
+  await write(page, 'function pairSum(nums) {\n  return [\n}\n')
+  await run(page, '第 1 筆測資執行時出錯')
+  const verdict = page.locator('[data-verdict]')
+  await expect(verdict).toContainText('SyntaxError')
+  const line = /第 (\d+) 行/.exec(await verdict.textContent() ?? '')?.[1]
+  expect(Number(line ?? 1)).toBeLessThanOrEqual(4)
+})
+
 test('keyboard: Ctrl+Enter runs, and Esc then Tab leaves the editor', async ({ page }) => {
   await openLab(page, 'JavaScript')
   await editor(page).click()

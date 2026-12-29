@@ -14,7 +14,8 @@ export default defineConfig({
   retries: CI ? 1 : 0,
   // 判題會量時間，同時開太多會互相拖慢
   workers: CI ? 2 : 4,
-  reporter: CI ? [['list'], ['html', { open: 'never' }]] : 'line',
+  // github：把失敗的測試寫成註記，不用登入下載報告就看得到原因
+  reporter: CI ? [['list'], ['github'], ['html', { open: 'never' }]] : 'line',
   use: { baseURL: remote ?? LOCAL, locale: 'zh-TW', trace: 'retain-on-failure' },
   ...(remote ? {} : {
     webServer: {

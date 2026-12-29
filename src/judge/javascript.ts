@@ -10,6 +10,7 @@ const evaluate = globalThis.eval
 export function runJavaScript(job: Job): RunResult {
   const output = new OutputBuffer()
   const restore = captureConsole(output)
+  let inUserCode = true
   try {
     const target = load(job)
     if (typeof target !== 'function') {
@@ -18,9 +19,10 @@ export function runJavaScript(job: Job): RunResult {
     const start = performance.now()
     const value: unknown = target(...job.args)
     const ms = performance.now() - start
+    inUserCode = false
     return { ok: true, ms, value: plain(value), output: output.take() }
   } catch (error) {
-    return { ok: false, error: describe(error), output: output.take() }
+    return { ok: false, error: describe(error, inUserCode), output: output.take() }
   } finally {
     restore()
   }
@@ -43,11 +45,19 @@ function plain(value: unknown): unknown {
   return JSON.parse(JSON.stringify(value))
 }
 
-function describe(error: unknown): Failure {
+function describe(error: unknown, inUserCode: boolean): Failure {
   if (error instanceof BadReturn) return { code: 'bad-return', message: error.message, line: null }
   if (!(error instanceof Error)) return { code: 'exception', message: String(error), line: null }
-  const line = new RegExp(`${FILE.replace('.', '\\.')}:(\\d+)`).exec(error.stack ?? '')?.[1]
-  return { code: 'exception', message: `${error.name}: ${error.message}`, line: line ? Number(line) : null }
+  return { code: 'exception', message: `${error.name}: ${error.message}`, line: lineOf(error, inUserCode) }
+}
+
+function lineOf(error: Error, inUserCode: boolean): number | null {
+  const inStack = new RegExp(`${FILE.replace('.', '\\.')}:(\\d+)`).exec(error.stack ?? '')?.[1]
+  if (inStack) return Number(inStack)
+  // Safari 的堆疊沒有行號，但錯誤物件有 line。它沒說是哪個檔案，所以只在使用者的程式碼裡出錯時才用；
+  // 語法錯誤的 line 是呼叫 eval 的地方，也不能用
+  const { line } = error as Error & { line?: unknown }
+  return inUserCode && typeof line === 'number' && !(error instanceof SyntaxError) ? line : null
 }
 
 function captureConsole(output: OutputBuffer): () => void {
