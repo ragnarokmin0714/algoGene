@@ -28,7 +28,6 @@
     "@codemirror/view": "6.44.5",
     "@fontsource/ibm-plex-mono": "6.0.0",
     "@lezer/highlight": "1.2.5",
-    "astro": "7.5.3",
     "codemirror": "6.0.2",
     "pyodide": "314.0.8"
   },
@@ -39,6 +38,7 @@
     "@playwright/test": "1.66.1",
     "@types/node": "^24.19.5",
     "ajv": "8.20.0",
+    "astro": "7.5.3",
     "eslint": "10.17.0",
     "eslint-plugin-astro": "3.2.3",
     "typescript": "6.0.3",

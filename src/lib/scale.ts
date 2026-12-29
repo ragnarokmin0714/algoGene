@@ -12,8 +12,8 @@ export const HOUR = 60 * MINUTE
 /** 判題結果：1 毫秒到 10 秒 */
 export const VERDICT_SCALE: Scale = { min: 1, max: 10 * SECOND, ticks: [1, 10, 100, SECOND, 10 * SECOND] }
 
-/** 首頁：1 毫秒到 1,000 秒 */
-export const HOME_SCALE: Scale = { min: 1, max: 1000 * SECOND, ticks: [1, 10, 100, SECOND, 10 * SECOND, 100 * SECOND, 1000 * SECOND] }
+/** 首頁：1 毫秒到 10 分鐘 */
+export const HOME_SCALE: Scale = { min: 1, max: 10 * MINUTE, ticks: [1, 10, 100, SECOND, 10 * SECOND, MINUTE, 10 * MINUTE] }
 
 /** 課程的互動圖：0.001 毫秒到 10 小時 */
 export const GROWTH_SCALE: Scale = { min: 0.001, max: 10 * HOUR, ticks: [1, SECOND, MINUTE, HOUR] }

@@ -1,12 +1,11 @@
 ---
 import { Code } from 'astro:components'
-import { getEntry } from 'astro:content'
+import { getEntry, render } from 'astro:content'
 import ProblemLab from '../../../components/ProblemLab.astro'
 import { LOCALES, messagesFor, type Locale } from '../../../i18n/index.ts'
 import { LANGUAGES } from '../../../judge/types.ts'
 import Page from '../../../layouts/Page.astro'
 import { documentId, problemsIn, type ProblemPage } from '../../../lib/pages.ts'
-import { render } from 'astro:content'
 
 export async function getStaticPaths() {
   const pages = await Promise.all(LOCALES.map(async (locale) =>
@@ -31,40 +30,40 @@ const { Content: Analysis } = await render(analysis)
 const layers = (hints.rendered?.html ?? '').split(/<h2[^>]*>.*?<\/h2>/s).slice(1)
 ---
 
-<Page locale={locale} title={statement.data.title} description={statement.data.summary}>
+<Page locale={locale} title={statement.data.title} description={statement.data.summary} wide>
   <div class="layout wrap">
-    <article>
+    <article class="statement">
       <header>
         <p class="note">{t.levels[level]}・{statement.data.topics.join('・')}</p>
         <h1>{statement.data.title}</h1>
       </header>
-      <div class="prose">
-        <Content />
-        <h2>{t.problem.hints}</h2>
-        <p>{t.problem.hintsLead}</p>
-        {layers.map((html, i) => (
-          <details>
-            <summary>{t.problem.hint(i + 1)}</summary>
-            <div class="inner" set:html={html} />
-          </details>
-        ))}
-        <h2>{t.problem.solution}</h2>
-        <p>{t.problem.solutionNote}</p>
-        <details>
-          <summary>{t.problem.solution}</summary>
-          <div class="inner">
-            {LANGUAGES.map((language) => data.references[language] && (
-              <div>
-                <p><strong>{t.problem.solutionFor(t.languages[language])}</strong></p>
-                <Code code={data.references[language].trimEnd()} lang={language} theme="css-variables" />
-              </div>
-            ))}
-            <Analysis />
-          </div>
-        </details>
-      </div>
+      <div class="prose"><Content /></div>
     </article>
-    <ProblemLab locale={locale} data={data} />
+    <div class="lab"><ProblemLab locale={locale} data={data} /></div>
+    <div class="help prose">
+      <h2>{t.problem.hints}</h2>
+      <p>{t.problem.hintsLead}</p>
+      {layers.map((html, i) => (
+        <details>
+          <summary>{t.problem.hint(i + 1)}</summary>
+          <div class="inner" set:html={html} />
+        </details>
+      ))}
+      <h2>{t.problem.solution}</h2>
+      <p>{t.problem.solutionNote}</p>
+      <details>
+        <summary>{t.problem.solution}</summary>
+        <div class="inner">
+          {LANGUAGES.map((language) => data.references[language] && (
+            <div>
+              <p><strong>{t.problem.solutionFor(t.languages[language])}</strong></p>
+              <Code code={data.references[language].trimEnd()} lang={language} theme="css-variables" />
+            </div>
+          ))}
+          <Analysis />
+        </div>
+      </details>
+    </div>
   </div>
 </Page>
 
@@ -74,7 +73,12 @@ const layers = (hints.rendered?.html ?? '').split(/<h2[^>]*>.*?<\/h2>/s).slice(1
   h1 { font-size: clamp(1.8rem, 4vw, 2.5rem); }
   .inner { display: grid; gap: 1rem; min-width: 0; }
   .inner > * { min-width: 0; }
+  .statement, .lab, .help { min-width: 0; }
+  /* 手機照順序：題目、寫程式、提示；寬螢幕時寫程式固定在右邊 */
   @media (min-width: 64rem) {
-    .layout { grid-template-columns: minmax(0, 1fr) minmax(0, 1.1fr); width: min(100% - 3rem, 84rem); }
+    .layout { grid-template: 'statement lab' auto 'help lab' 1fr / minmax(0, 1fr) minmax(0, 1.1fr); }
+    .statement { grid-area: statement; }
+    .help { grid-area: help; }
+    .lab { grid-area: lab; }
   }
 </style>

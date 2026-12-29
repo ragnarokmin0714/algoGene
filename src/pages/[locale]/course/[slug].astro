@@ -17,7 +17,7 @@ interface Props {
 const locale = Astro.params.locale as Locale
 const t = messagesFor(locale)
 const { title, slug, order, summary, problems: ids } = Astro.props.chapter.data
-const { Content } = await render(Astro.props.chapter)
+const { Content, headings } = await render(Astro.props.chapter)
 const exercises = (await problemsIn(locale)).filter(({ problem }) => ids.includes(problem.data.id))
 if (exercises.length !== ids.length) throw new Error(`${slug} 指到不存在的題目：${ids.join('、')}`)
 ---
@@ -28,6 +28,10 @@ if (exercises.length !== ids.length) throw new Error(`${slug} 指到不存在的
       <p class="note">{t.home.chapter(order)}</p>
       <h1>{title}</h1>
     </header>
+    <nav aria-labelledby="contents">
+      <p class="note" id="contents">{t.chapter.contents}</p>
+      <ul>{headings.filter(({ depth }) => depth === 2).map((heading) => <li><a href={`#${heading.slug}`}>{heading.text}</a></li>)}</ul>
+    </nav>
     <div class="prose"><Content /></div>
     {exercises.map(({ problem, statement }) => (
       <section class="exercise">
@@ -47,6 +51,18 @@ if (exercises.length !== ids.length) throw new Error(`${slug} 指到不存在的
 <style>
   header { padding-block: clamp(2rem, 5vw, 3.5rem) 2rem; }
   h1 { font-size: clamp(1.9rem, 4.5vw, 2.9rem); }
+  nav { display: none; }
+  @media (min-width: 64rem) {
+    article { display: grid; grid-template-columns: minmax(0, 42rem) minmax(0, 1fr); column-gap: 5rem; }
+    article > * { grid-column: 1; justify-self: start; }
+    article > .prose, .exercise { justify-self: stretch; }
+    article > nav { display: block; grid-column: 2; grid-row: 2; position: sticky; top: 2rem; align-self: start; font-size: .97rem; }
+    article > .prose { grid-row: 2; }
+  }
+  nav ul { list-style: none; margin-top: .5rem; padding: 0 0 0 1.1rem; border-inline-start: 1px solid var(--line); }
+  nav li + li { margin-top: .45rem; }
+  nav a { color: var(--muted); text-decoration: none; }
+  nav a:hover { color: var(--band); }
   .exercise { max-width: 42rem; margin-block: 3.5rem 2rem; padding: 1.25rem 1.4rem; background: var(--gel); border-radius: var(--radius); }
   .exercise h2 { font-size: 1.2rem; }
   .exercise p { margin-top: .4rem; }

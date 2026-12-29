@@ -108,6 +108,8 @@ problems/beginner/001-pair-sum/
 ├── starter/           # 正確但太慢的起始程式（改寫練習用，可省略）
 │   ├── starter.py
 │   └── starter.js
+├── slow/              # 其他太慢的寫法，用來確認大測資抓得到
+├── accepted/          # 其他夠快的解法，用來確認時間限制不會太嚴
 └── solutions/
     ├── solution.py
     ├── solution.js
@@ -135,8 +137,8 @@ problems/beginner/001-pair-sum/
 ```json
 {
   "cases": [
-    { "input": { "nums": [2, 7, 11, 15], "target": 9 }, "expected": [0, 1] },
-    { "input": { "nums": [3, 3], "target": 6 }, "expected": [0, 1] }
+    { "input": { "nums": [120, 75, 310, 45], "target": 355 }, "expected": [2, 3] },
+    { "input": { "nums": [60, 60], "target": 120 }, "expected": [0, 1] }
   ]
 }
 ```
@@ -193,9 +195,25 @@ algogene/
 │   └── _headers           # 安全標頭
 ├── docs/
 │   └── PLAN.md            # 施工計畫與設計決策
-├── LICENSE
 └── README.md
 ```
+
+---
+
+## 開發
+
+需要 Node.js 24 和 pnpm。
+
+```bash
+pnpm install
+pnpm dev                # 開發，http://localhost:4321
+pnpm build              # 建置到 dist/
+pnpm preview            # 用 Cloudflare 的本機模擬器看建置結果，會套用安全標頭
+pnpm check:problems     # 檢查題目，會執行題目資料夾裡的程式
+pnpm test && pnpm test:e2e
+```
+
+第一次跑瀏覽器測試之前，先執行 `pnpm exec playwright install --only-shell chromium`。
 
 ---
 
@@ -212,7 +230,7 @@ algogene/
 
 ## 發展路線
 
-- [ ] **Phase 0**：開工準備（Astro 專案、CI）
+- [x] **Phase 0**：開工準備（Astro 專案、CI）
 - [ ] **Phase 1**：最小但完整的一版，一章課程加一題，部署上線
 - [ ] **Phase 2**：六章複雜度課程，10 題初級題目
 - [ ] **Phase 3**：中級、困難、進階題目

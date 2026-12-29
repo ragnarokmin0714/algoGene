@@ -3,7 +3,7 @@
 > 這份文件記錄已經定案的設計決策，以及每個階段要做什麼、做到什麼程度算完成。
 > 施工時照這份文件走；決策改變時，先改這份文件再改程式碼。
 >
-> 最後更新：2026-12-29（改成純靜態網站，判題在瀏覽器裡進行）
+> 最後更新：2026-12-29（Phase 0 完成；Phase 1 做到可以部署，等第一次部署）
 
 ---
 
@@ -45,7 +45,7 @@
 - Worker 帶上 §5.2 的安全標頭後，Python 和 JavaScript 都連不到外部網站
 - Worker 讀不到 `localStorage`，但**讀得到 IndexedDB**
 
-還沒測：手機、Safari、Firefox、實際網路的下載時間。
+還沒測：真的手機、實際網路的下載時間。
 
 ---
 
@@ -53,9 +53,9 @@
 
 機器已經就緒（Ubuntu 24.04、Node 24、pnpm），不需要另外安裝容器或 uv。
 
-- [ ] 第一個 commit：`.gitignore`（含 `.env`、`node_modules`、`dist`）、README、PLAN
-- [ ] 建立 Astro 專案；pnpm 版本寫在 `package.json` 的 `packageManager`
-- [ ] CI（GitHub Actions）：格式檢查、型別檢查、建置
+- [x] 第一個 commit：`.gitignore`（含 `.env`、`node_modules`、`dist`）、README、PLAN
+- [x] 建立 Astro 專案；pnpm 版本寫在 `package.json` 的 `packageManager`；套件發布滿 3 天才安裝
+- [x] CI（GitHub Actions）：lint、型別、單元測試、題目檢查、建置、瀏覽器測試（三種瀏覽器）
   - 第三方 action 用 commit SHA 鎖定，不用 `@v4` 這種會變動的標籤
   - 明確寫 `permissions:`，只給最小權限
   - 觸發用 `pull_request`，**絕對不要用 `pull_request_target` checkout PR 的程式碼**
@@ -75,17 +75,19 @@
 - 進度儲存，含匯出和匯入
 - 部署到 `*.workers.dev`，試用期間加 `noindex`
 
+打勾的是已經有自動化測試、在本機通過的項目。
+
 **驗收**
 
-- [ ] 能正確判出 AC / WA / TLE / RE，Python 和 JavaScript 都要
-- [ ] O(n²) 的起始程式會 TLE，**包含 JavaScript 的 `includes` 寫法**
-- [ ] 無窮迴圈會被停止，之後可以繼續作答
-- [ ] 部署後的網站上，判題程式連不到外部網站（自動化測試）
-- [ ] 重新整理後進度還在；匯出、清空、匯入之後進度相同
-- [ ] 關掉 JavaScript 仍然能讀課程、題目和提示
+- [x] 能正確判出 AC / WA / TLE / RE，Python 和 JavaScript 都要
+- [x] O(n²) 的起始程式會 TLE，**包含 JavaScript 的 `includes` 寫法**；排序的 O(n log n) 解法會通過
+- [x] 無窮迴圈會被停止，之後可以繼續作答
+- [ ] 部署後的網站上，判題程式連不到外部網站（本機已通過；部署後用 `BASE_URL=https://… pnpm test:e2e security` 再驗一次）
+- [x] 重新整理後進度還在；匯出後在全新的瀏覽器匯入，進度和草稿相同
+- [x] 關掉 JavaScript 仍然能讀課程、題目和提示
 - [ ] 在真的手機上開過，量過 Python 的啟動時間
 - [ ] 練習過一次退回上一版
-- [ ] 達到 §5.3 的效能目標
+- [x] 達到 §5.3 的效能目標
 
 ---
 
@@ -102,10 +104,11 @@ problems/beginner/001-pair-sum/
 ├── problem.json            # 函式簽名、型別、比對方式
 ├── tests.json              # 一般測資
 ├── generator.js            # 大測資產生器（固定 seed）
-├── checker.js              # 只有 checker 是 custom 時才需要
 ├── starter/                # 正確但太慢的起始程式，可省略
 │   ├── starter.py
 │   └── starter.js
+├── slow/                   # 其他太慢的寫法，必須超時，例如 includes.js
+├── accepted/               # 和參考解答不同、但一樣算好的解法，必須通過，例如 sort.py
 └── solutions/
     ├── solution.py
     ├── solution.js
@@ -136,11 +139,11 @@ problems/beginner/001-pair-sum/
 | `id` | 網址和進度紀錄用的名稱。**公開後不能改** |
 | `function` | 函式名稱。各語言照慣例轉換：Python `pair_sum`、JS `pairSum` |
 | `params`、`returns` | 名稱與型別 |
-| `checker` | `exact` 完全相等、`unordered` 順序不重要、`float` 誤差 1e-6、`custom` 用 `checker.js` |
+| `checker` | `exact` 完全相等、`unordered` 順序不重要、`float` 誤差 1e-6。多組正確答案的 `custom`（題目自帶 `checker.js`）等第一題需要時再加 |
 | `time_factor` | 選填，覆寫時間限制的倍數（見 4.2） |
 | `stress.seed` | `generator.js` 的固定 seed |
 
-**第一批型別**：`int`、`float`、`bool`、`string`、`int[]`、`int[][]`、`string[]`、`bool[]`。樹、鏈結串列、圖到 Phase 3 再定義。
+**第一批型別**：`int`、`float`、`bool`、`string`、`int[]`、`int[][]`、`float[]`、`string[]`、`bool[]`。樹、鏈結串列、圖到 Phase 3 再定義。
 
 **`int` 的範圍是 ±(2⁵³ − 1)**，不是 64 位元：JavaScript 會把更大的整數讀錯（`9007199254740993` 會變成 `…992`）。
 
@@ -150,7 +153,8 @@ problems/beginner/001-pair-sum/
 
 - 輸入由 `generator.js` 依 seed 產生，**不能用 `Math.random()`**
 - 期望輸出由參考解答算出，不手寫
-- `generator.js` 可以依語言給不同的 n：JavaScript 比 Python 快得多，可能需要更大的 n 才分得開
+- `generator.js` 依語言給不同的 n：`pair-sum` 的 Python 是 100,000，JavaScript 是 600,000，不然快的寫法分不開
+- 答案不要放在開頭、結尾或相鄰的位置，否則換個順序找的慢程式會剛好過關
 
 ### 3.4 內容檢查（content gate）
 
@@ -158,9 +162,12 @@ problems/beginner/001-pair-sum/
 
 - [ ] `problem.json` 通過 schema 驗證，`id` 沒有重複
 - [ ] 每一份參考解答都通過一般測資和大測資，而且各語言的答案一致
-- [ ] `starter/` 存在的話：一般測資**必須通過**（它是正確的）；大測資跑到時間限制的 **3 倍還沒結束**（它是太慢的），到這裡就停止，不用等它跑完
+- [ ] `accepted/` 的每一份都通過，而且最多用掉時間限制的一半
+- [ ] `starter/` 和 `slow/` 的每一份：一般測資**必須通過**（它是正確的）；大測資跑到時間限制的 **3 倍還沒結束**（它是太慢的），到這裡就停止，不用等它跑完
 - [ ] `generator.js` 用同一個 seed 執行兩次，輸出完全一致
 - [ ] `hints.zh-TW.md` 包含第 1、2 層提示
+
+**同樣的程式還要在真的瀏覽器裡判一次**（`pnpm test:e2e content`，自動涵蓋每一題）。Node 的速度不能代表瀏覽器：同一支 `includes`，Chromium 比 Node 快約 4 倍。
 
 別人投稿的題目**只在 CI 裡執行**，不在自己的電腦上直接跑；執行投稿內容的 job 不給任何 secrets。
 
@@ -181,30 +188,52 @@ problems/beginner/001-pair-sum/
 輸出：
 
 ```json
-{ "status": "WA", "case": 2, "ms": 10.4, "limit_ms": 100, "message": "…" }
+{
+  "status": "TLE",
+  "case": 8,
+  "stress": "n = 100,000",
+  "ms": null,
+  "limit_ms": 282,
+  "reference_ms": 9.4,
+  "error": null,
+  "detail": null,
+  "output": ""
+}
 ```
 
 | 欄位 | 說明 |
 |---|---|
 | `status` | `AC` 通過、`WA` 答案錯誤、`TLE` 超時、`RE` 執行錯誤。`CE`（編譯錯誤）、`MLE`（記憶體超限）保留給以後的後端 |
-| `case` | 第幾筆測資沒過；全部通過時為 `null` |
-| `ms`、`limit_ms` | 大測資的耗時和這次的時間限制；沒跑到大測資時為 `null` |
-| `message` | 錯誤訊息，或期望與實際輸出的差異 |
+| `case` | 第幾筆測資沒過，大測資接在一般測資後面編號；全部通過時為 `null` |
+| `stress` | 大測資的規模；在一般測資就沒過時為 `null` |
+| `ms`、`limit_ms`、`reference_ms` | 大測資的耗時、時間限制、參考解答的耗時。被強制停止時 `ms` 為 `null` |
+| `error` | RE 的原因：`code`（`exception`、`no-function`、`bad-return`）、`message`、`line` |
+| `detail` | WA 的 `input`、`expected`、`actual` |
+| `output` | `print` 和 `console.log` 的內容，最多 4,000 字 |
 
 ### 4.2 怎麼執行
 
 1. 主頁面準備測資，只把**輸入**交給 Worker；期望輸出留在主頁面，由主頁面比對
 2. Worker 先跑同語言的參考解答，量出這台機器的基準時間
 3. Worker 通知「開始執行」，再呼叫使用者的函式；主頁面從這時開始計時
-4. 超過限制就 `terminate()`，並準備一個新的 Worker
+4. 超過限制就 `terminate()`，下次執行時再開新的 Worker
+5. JavaScript 每次提交都換新的 Worker，因為程式改得到全域物件；Python 重新啟動太慢，改用乾淨的命名空間
 
-**時間限制 = max(參考解答耗時 × 10, 100 ms)**。10 倍和 100 ms 是初始值，做 `pair-sum` 時校準。以 §0.1 的數字來說，`includes` 是參考解答的約 58 倍，分得開。
+**時間限制 = max(參考解答耗時 × 30, 100 ms)**，用 `pair-sum` 在 Chromium 裡校準（2026-12-29）：
+
+| JavaScript，n = 600,000 | 耗時 | 是參考解答的 |
+|---|---|---|
+| 參考解答（Map） | 32 ms | 1 倍 |
+| 排序，O(n log n)，要通過 | 314 ms | 約 10 倍 |
+| `includes`，O(n²)，要超時 | 超過 970 ms 就停止 | 推估約 90 倍 |
+
+原本訂 10 倍，排序的解法在 n = 300,000 時離限制只差 1.3 倍，慢一點的電腦就會誤判。推估的依據是 n = 300,000 時實測 505 ms，資料變 2 倍，時間約變 4 倍。
 
 沒有某個語言的參考解答，就沒有基準時間，所以那一題不開放用那個語言作答。
 
 計時只算函式呼叫本身，不含 Pyodide 啟動和 JSON 解析。
 
-Python 只在使用者第一次按「執行」時才下載和啟動。頁面切換如果用 Astro 的 `<ClientRouter />`，Worker 可以沿用，不必每一題重新啟動。
+Python 只在使用者第一次按「執行」時才下載和啟動。換頁會重新啟動，約 2 秒。題目多了以後如果覺得煩，可以改用 Astro 的 `<ClientRouter />` 沿用 Worker。
 
 ### 4.3 已知限制
 
@@ -222,19 +251,20 @@ Python 只在使用者第一次按「執行」時才下載和啟動。頁面切�
 
 - [ ] repo、git 歷史和建置結果裡沒有任何 key
 - [ ] GitHub 和 Cloudflare 都開兩步驟驗證
-- [ ] 題目和提示的 Markdown 只來自 repo，不渲染使用者輸入的 HTML
-- [ ] 每週自動檢查相依套件的漏洞
+- [x] 題目和提示的 Markdown 只來自 repo，不渲染使用者輸入的 HTML
+- [x] 每週自動檢查相依套件的漏洞：會送到瀏覽器的套件擋 high 以上，建置工具擋 critical
 
 ### 5.2 安全標頭（`_headers`）
 
 | 對象 | `Content-Security-Policy` |
 |---|---|
 | 判題 Worker 的檔案 | `default-src 'none'; script-src 'self' 'unsafe-eval'; connect-src 'self'` |
-| 所有頁面 | `default-src 'self'; script-src 'self'; worker-src 'self'; frame-ancestors 'none'` |
+| 所有頁面 | `script-src 'self'`、`style-src 'self'`、`frame-ancestors 'none'` 等，完整內容見 `public/_headers` |
 
 - `'unsafe-eval'` **只給 Worker**，因為它的工作就是執行使用者的程式碼；頁面不能有
-- Astro 的行內腳本、CodeMirror 的動態樣式可能需要另外放行，Phase 1 確認，優先用 hash
-- 另外加上 `X-Content-Type-Options: nosniff`、`Referrer-Policy: strict-origin-when-cross-origin`
+- 沒有行內腳本和行內樣式表。CodeMirror 會動態加樣式，所以放在 shadow root 裡，它就改用不受 CSP 限制的 `adoptedStyleSheets`
+- 只放行 `style-src-attr 'unsafe-inline'`：程式碼上色和電泳圖的位置用到 `style` 屬性
+- `_headers` 的規則會疊加，相同的標頭用逗號接起來；要取代就得先用 `! 名稱` 拿掉
 
 ### 5.3 效能目標
 
@@ -246,7 +276,9 @@ Python 只在使用者第一次按「執行」時才下載和啟動。頁面切�
 
 ### 5.4 部署
 
-- main 的 CI 全綠之後，由 GitHub Actions 部署；Cloudflare 權杖只給部署 Workers 的權限，存在 GitHub Secrets，PR 讀不到
+- main 的 CI 全綠之後，由 GitHub Actions 部署剛測過的那一份；repository variable `DEPLOY` 設成 `on` 才會執行
+- Cloudflare 權杖只給部署 Workers 的權限，存在 GitHub Secrets，PR 讀不到
+- 退回上一版：`pnpm exec wrangler rollback`，或在 Cloudflare 後台的 Deployments 選舊版本
 - **不加 Worker 程式碼**：靜態檔案的請求免費、不限次數；會執行到程式碼的請求才算進每天 100,000 次的額度
 - 免費版上限（2026-12-29）：每版 20,000 個檔案、單檔 25 MiB。Pyodide 最大的檔案約 9.6 MB
   - 來源：[費用](https://developers.cloudflare.com/workers/static-assets/billing-and-limitations/)、[限制](https://developers.cloudflare.com/workers/platform/limits/)
@@ -255,8 +287,8 @@ Python 只在使用者第一次按「執行」時才下載和啟動。頁面切�
 
 - [ ] **決定網址**：之後換網域，舊連結會失效，瀏覽器裡的進度也不會跟過去
 - [ ] 授權確定並加入 LICENSE（見 §11）
-- [ ] 用 gitleaks 掃描整個 git 歷史，再把 repo 轉 public
-- [ ] 拿掉 `noindex`，加上標題、描述、預覽圖和 sitemap
+- [ ] 用 gitleaks 掃描整個 git 歷史（GitHub 上的 repo 建立時就是 public，所以第一次 push 之前就要掃）
+- [ ] 拿掉 `noindex`（`Page.astro` 和 `_headers` 兩處），加上標題、描述、預覽圖和 sitemap
 
 參考解答在公開的 repo 裡任何人都看得到，這是開源課程的常態，不需要防。
 
@@ -386,6 +418,5 @@ borrowborne 的演算法地牢（`content/chapters/09-algorithm-dungeon.ron`）�
 
 - [ ] 授權：程式碼 MIT，課程與題目內容 CC BY-SA 4.0？**收第一份外部投稿之前**要定，之後要改得問過每一位投稿者
 - [ ] 正式網址：用 `*.workers.dev`，還是買網域（正式公開前決定）
-- [ ] 時間限制的倍數和下限（做 `pair-sum` 時校準）
 - [ ] 每個等級預計題數
 - [ ] 樹、鏈結串列、圖的 JSON 表示法（Phase 3 前決定）
