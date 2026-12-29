@@ -1,0 +1,12 @@
+{
+  "$schema": "../../../schema/problem.schema.json",
+  "id": "pair-sum",
+  "function": "pair_sum",
+  "params": [
+    { "name": "nums", "type": "int[]" },
+    { "name": "target", "type": "int" }
+  ],
+  "returns": "int[]",
+  "checker": "unordered",
+  "stress": { "seed": 42 }
+}

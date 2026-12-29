@@ -1,0 +1,12 @@
+{
+  "$schema": "node_modules/wrangler/config-schema.json",
+  "name": "algogene",
+  "compatibility_date": "2026-12-01",
+  // 只有靜態檔案，沒有 Worker 程式碼：這樣請求才免費、不限次數
+  "assets": {
+    "directory": "./dist",
+    "not_found_handling": "404-page"
+  },
+  "workers_dev": true,
+  "preview_urls": false
+}

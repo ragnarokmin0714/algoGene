@@ -1,0 +1,53 @@
+---
+import { render, type CollectionEntry } from 'astro:content'
+import { LOCALES, messagesFor, type Locale } from '../../../i18n/index.ts'
+import Page from '../../../layouts/Page.astro'
+import { chaptersIn, problemsIn } from '../../../lib/pages.ts'
+
+export async function getStaticPaths() {
+  const pages = await Promise.all(LOCALES.map(async (locale) =>
+    (await chaptersIn(locale)).map((chapter) => ({ params: { locale, slug: chapter.data.slug }, props: { chapter } }))))
+  return pages.flat()
+}
+
+interface Props {
+  chapter: CollectionEntry<'course'>
+}
+
+const locale = Astro.params.locale as Locale
+const t = messagesFor(locale)
+const { title, slug, order, summary, problems: ids } = Astro.props.chapter.data
+const { Content } = await render(Astro.props.chapter)
+const exercises = (await problemsIn(locale)).filter(({ problem }) => ids.includes(problem.data.id))
+if (exercises.length !== ids.length) throw new Error(`${slug} 指到不存在的題目：${ids.join('、')}`)
+---
+
+<Page locale={locale} title={title} description={summary}>
+  <article class="wrap">
+    <header>
+      <p class="note">{t.home.chapter(order)}</p>
+      <h1>{title}</h1>
+    </header>
+    <div class="prose"><Content /></div>
+    {exercises.map(({ problem, statement }) => (
+      <section class="exercise">
+        <h2>{t.chapter.exercise}：<a href={`/${locale}/problems/${problem.data.id}/`}>{statement.data.title}</a></h2>
+        <p>{t.chapter.exerciseLead}</p>
+      </section>
+    ))}
+    <button class="button" type="button" data-chapter={`chapter:${slug}`}>{t.chapter.markDone}</button>
+  </article>
+</Page>
+
+<script>
+  import '../../../components/growth-lab.ts'
+  import '../../../components/chapter-done.ts'
+</script>
+
+<style>
+  header { padding-block: clamp(2rem, 5vw, 3.5rem) 2rem; }
+  h1 { font-size: clamp(1.9rem, 4.5vw, 2.9rem); }
+  .exercise { max-width: 42rem; margin-block: 3.5rem 2rem; padding: 1.25rem 1.4rem; background: var(--gel); border-radius: var(--radius); }
+  .exercise h2 { font-size: 1.2rem; }
+  .exercise p { margin-top: .4rem; }
+</style>

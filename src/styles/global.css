@@ -1,0 +1,161 @@
+/*
+ * 顏色取自電泳膠片：淺色是考馬斯藍染色，深色是紫外光下的橘色螢光。
+ * --band 只用在條帶、連結和主要按鈕；--slow 只用在「太慢」和錯誤。
+ */
+:root {
+  color-scheme: light dark;
+  --paper: light-dark(#f8fafd, #15101f);
+  --gel: light-dark(#e5ecf6, #20183a);
+  --ink: light-dark(#17213a, #ece6f5);
+  --muted: light-dark(#51607d, #aba0c2);
+  --line: light-dark(#cbd6e6, #3a2f58);
+  --band: light-dark(#2743a6, #ffa25e);
+  --on-band: light-dark(#ffffff, #21120a);
+  --slow: light-dark(#ad1f55, #ff8fb1);
+  --pass: light-dark(#0a6653, #7fdcc0);
+  --sans: 'PingFang TC', 'Noto Sans TC', 'Noto Sans CJK TC', 'Microsoft JhengHei', system-ui, sans-serif;
+  --mono: 'IBM Plex Mono', ui-monospace, 'Noto Sans Mono CJK TC', var(--sans);
+  --radius: 6px;
+
+  --astro-code-foreground: var(--ink);
+  --astro-code-background: var(--gel);
+  --astro-code-token-constant: var(--slow);
+  --astro-code-token-string: var(--pass);
+  --astro-code-token-string-expression: var(--pass);
+  --astro-code-token-comment: var(--muted);
+  --astro-code-token-keyword: var(--band);
+  --astro-code-token-parameter: var(--ink);
+  --astro-code-token-function: var(--ink);
+  --astro-code-token-punctuation: var(--muted);
+  --astro-code-token-link: var(--band);
+}
+
+*, ::before, ::after { box-sizing: border-box; }
+
+html { scroll-padding-top: 1rem; -webkit-text-size-adjust: 100%; }
+
+body {
+  margin: 0;
+  background: var(--paper);
+  color: var(--ink);
+  font: 1.0625rem/1.85 var(--sans);
+  text-wrap: pretty;
+}
+
+h1, h2, h3 { line-height: 1.35; text-wrap: balance; margin: 0; }
+p, ul, ol, pre, table, figure, details { margin: 0; }
+a { color: var(--band); text-underline-offset: .22em; text-decoration-thickness: 1px; }
+a:hover { text-decoration-thickness: 2px; }
+code, pre { font-family: var(--mono); font-size: .9em; }
+:focus-visible { outline: 3px solid var(--band); outline-offset: 2px; border-radius: 2px; }
+
+.skip { position: absolute; left: 1rem; top: -4rem; background: var(--paper); padding: .5rem 1rem; z-index: 2; }
+.skip:focus { top: 1rem; }
+
+.wrap { width: min(100% - 2.5rem, 70rem); margin-inline: auto; }
+
+.site-header .wrap { display: flex; flex-wrap: wrap; align-items: center; gap: .25rem 1.75rem; padding-block: 1.1rem; }
+.site-header a { color: inherit; text-decoration: none; }
+.site-header a:hover { color: var(--band); }
+.site-name { display: inline-flex; align-items: center; gap: .6rem; margin-inline-end: auto; font: 600 1.1rem/1 var(--mono); }
+.site-name svg { width: 1.5rem; height: 1.1rem; fill: var(--band); }
+.site-footer { border-top: 1px solid var(--line); margin-top: 6rem; padding-block: 1.75rem 2.5rem; color: var(--muted); font-size: .92rem; }
+
+.button {
+  display: inline-flex; align-items: center; justify-content: center;
+  min-height: 2.75rem; padding: .35rem 1.15rem;
+  border: 1px solid var(--line); border-radius: var(--radius);
+  background: transparent; color: var(--ink);
+  font: inherit; font-size: 1rem; line-height: 1.4; text-decoration: none; cursor: pointer;
+}
+.button:hover { border-color: var(--band); }
+.button.primary { background: var(--band); border-color: var(--band); color: var(--on-band); font-weight: 600; }
+.button.primary:hover { filter: brightness(1.1); }
+.button:disabled { opacity: .6; cursor: progress; }
+
+.note { color: var(--muted); font-size: .92rem; }
+.done { color: var(--pass); font-weight: 600; white-space: nowrap; }
+
+/* 電泳圖 */
+.gel { background: var(--gel); border-radius: var(--radius); padding: 1.1rem 1.25rem .8rem; }
+.gel-lane { display: grid; grid-template-columns: 6.5rem minmax(0, 1fr) 8.5rem; align-items: center; gap: 1rem; padding-block: .3rem; }
+.gel-name { font-weight: 600; font-size: .95rem; }
+.gel-value { font-size: .95rem; font-variant-numeric: tabular-nums; }
+.gel-track { position: relative; height: 2.1rem; --tone: var(--band); }
+.gel-lane[data-tone='pass'] .gel-track { --tone: var(--pass); }
+.gel-lane[data-tone='slow'] .gel-track { --tone: var(--slow); }
+.gel-lane[data-tone='slow'] .gel-value { color: var(--slow); font-weight: 600; }
+/* 條帶前面淡淡的拖尾，表示已經過的時間 */
+.gel-track::before {
+  content: ''; position: absolute; inset-block: .3rem; left: 0; width: var(--at);
+  background: linear-gradient(to right, transparent, color-mix(in srgb, var(--tone) 24%, transparent));
+}
+.gel-band {
+  position: absolute; inset-block: .15rem; left: calc(var(--at) - 5px); width: 10px; border-radius: 3px;
+  background: var(--tone); box-shadow: 0 0 9px color-mix(in srgb, var(--tone) 65%, transparent);
+}
+[data-open] .gel-band {
+  right: 0; width: auto; box-shadow: none;
+  background: linear-gradient(to right, var(--tone), color-mix(in srgb, var(--tone) 8%, transparent));
+}
+.gel[data-limit] .gel-track::after {
+  content: ''; position: absolute; inset-block: -.3rem; left: var(--limit); border-left: 2px dashed var(--muted);
+}
+.gel-axis { position: relative; height: 1.5rem; margin-inline: 7.5rem 9.5rem; border-top: 1px solid var(--line); color: var(--muted); font-size: .78rem; line-height: 1.7; }
+.gel-axis span { position: absolute; left: var(--at); translate: -50% 0; white-space: nowrap; }
+.gel-limit { color: var(--muted); font-size: .85rem; margin-top: .35rem; }
+.gel-limit::before { content: ''; display: inline-block; height: .9em; border-left: 2px dashed var(--muted); margin-inline-end: .5rem; vertical-align: -.1em; }
+
+@media (max-width: 40rem) {
+  .gel { padding-inline: .9rem; }
+  .gel-lane { grid-template-columns: 1fr auto; gap: 0 1rem; padding-block: .45rem; }
+  .gel-track { grid-column: 1 / -1; grid-row: 2; }
+  .gel-axis { margin-inline: 0; }
+  .gel-axis span:nth-child(even) { display: none; }
+  .gel-axis span:first-child { translate: 0 0; }
+  .gel-axis span:last-child { translate: -100% 0; }
+}
+
+/* 課程與題目的內文 */
+.prose { max-width: 42rem; }
+.prose > * + * { margin-top: 1.15rem; }
+.prose > h2 { font-size: 1.45rem; margin-top: 3rem; }
+.prose > h2:first-child { margin-top: 0; }
+.prose ul, .prose ol { padding-inline-start: 1.4rem; }
+.prose li + li { margin-top: .3rem; }
+.prose :not(pre) > code { background: var(--gel); padding: .12em .38em; border-radius: 4px; }
+.prose pre { padding: 1rem 1.15rem; border-radius: var(--radius); overflow-x: auto; line-height: 1.65; }
+.prose table { display: block; overflow-x: auto; border-collapse: collapse; font-size: .97rem; font-variant-numeric: tabular-nums; }
+.prose th, .prose td { padding: .45rem .9rem; border-bottom: 1px solid var(--line); text-align: start; }
+.prose th { font-size: .9rem; color: var(--muted); }
+.prose :is(th, td)[align='right'], .prose :is(th, td)[style*='right'] { text-align: end; }
+
+details { border: 1px solid var(--line); border-radius: var(--radius); }
+summary { padding: .55rem 1rem; cursor: pointer; font-weight: 600; }
+summary:hover { color: var(--band); }
+details[open] > summary { border-bottom: 1px solid var(--line); }
+details > :not(summary) { margin: .9rem 1rem; }
+
+@media (prefers-reduced-motion: no-preference) {
+  html { scroll-behavior: smooth; }
+}
+
+growth-lab { display: block; max-width: none; }
+growth-lab label { display: grid; gap: .4rem; margin-bottom: .9rem; font-weight: 600; }
+growth-lab output { font-family: var(--mono); color: var(--band); margin-inline-start: .4rem; }
+growth-lab input { width: 100%; height: 1.75rem; margin: 0; accent-color: var(--band); cursor: pointer; }
+growth-lab .gel-value { line-height: 1.5; }
+growth-lab .note { margin-top: .6rem; }
+
+/* 判題結果由腳本產生，所以樣式放在全域 */
+[data-verdict] { display: grid; gap: .8rem; outline: none; min-width: 0; }
+[data-verdict]:empty { display: none; }
+[data-verdict] h3 { font-size: 1.3rem; }
+[data-verdict] h3[data-tone='pass'] { color: var(--pass); }
+[data-verdict] h3[data-tone='slow'] { color: var(--slow); }
+[data-verdict] h4 { margin: 0; font-size: .95rem; }
+[data-verdict] pre, [data-verdict] dd { font: .92rem/1.6 var(--mono); white-space: pre-wrap; overflow-wrap: anywhere; }
+[data-verdict] pre { background: var(--gel); padding: .75rem 1rem; border-radius: var(--radius); max-height: 14rem; overflow: auto; }
+[data-verdict] dl { display: grid; grid-template-columns: max-content minmax(0, 1fr); gap: .35rem 1.25rem; margin: 0; }
+[data-verdict] dt { color: var(--muted); font-size: .95rem; }
+[data-verdict] dd { margin: 0; }

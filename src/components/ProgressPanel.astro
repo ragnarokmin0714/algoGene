@@ -1,0 +1,28 @@
+---
+import { messagesFor, type Locale } from '../i18n/index.ts'
+
+interface Props {
+  locale: Locale
+}
+
+const t = messagesFor(Astro.props.locale)
+---
+
+<progress-panel>
+  <p data-summary aria-live="polite">{t.progress.empty}</p>
+  <p class="note">{t.progress.note}</p>
+  <p class="actions">
+    <button class="button" type="button" data-export>{t.progress.export}</button>
+    <button class="button" type="button" data-import>{t.progress.import}</button>
+    <input type="file" accept="application/json,.json" aria-label={t.progress.import} hidden />
+  </p>
+</progress-panel>
+
+<script>
+  import './progress-panel.ts'
+</script>
+
+<style>
+  progress-panel { display: grid; gap: .75rem; margin-top: 1rem; max-width: 38rem; }
+  .actions { display: flex; flex-wrap: wrap; gap: .75rem; margin-top: .5rem; }
+</style>

@@ -1,0 +1,63 @@
+---
+import { messagesFor, type Locale } from '../i18n/index.ts'
+import { LANGUAGES } from '../judge/types.ts'
+import type { ProblemData } from '../lib/problems.ts'
+
+interface Props {
+  locale: Locale
+  data: ProblemData
+}
+
+const { locale, data } = Astro.props
+const t = messagesFor(locale)
+// 沒有參考解答就量不出時間基準，所以不開放那個語言
+const languages = LANGUAGES.filter((language) => data.references[language] !== undefined)
+// </script> 不能出現在資料裡
+const json = JSON.stringify(data).replaceAll('<', '\\u003c')
+---
+
+<section aria-labelledby="lab-title">
+  <h2 id="lab-title">{t.lab.title}</h2>
+  <p class="needs-js">{t.problem.needsJs}</p>
+  <problem-lab hidden>
+    <script is:inline type="application/json" set:html={json} />
+    <div class="bar">
+      <fieldset>
+        <legend>{t.lab.language}</legend>
+        {languages.map((language, i) => (
+          <label><input type="radio" name="language" value={language} checked={i === 0} /><span>{t.languages[language]}</span></label>
+        ))}
+      </fieldset>
+      <button class="button" type="button" data-reset>{t.lab.reset}</button>
+      <button class="button primary" type="button" data-run>{t.lab.run}</button>
+    </div>
+    <div class="editor" data-editor></div>
+    <p class="note" id="editor-help">{t.lab.editorHelp}</p>
+    <p class="stage" role="status" data-stage></p>
+    <div data-verdict tabindex="-1"></div>
+  </problem-lab>
+</section>
+
+<script>
+  import './problem-lab.ts'
+</script>
+
+<style>
+  section { min-width: 0; }
+  h2 { font-size: 1.2rem; margin-bottom: .8rem; }
+  /* 腳本沒有執行時才看得到，不管是關掉了還是沒載入成功 */
+  section:has(problem-lab:defined) .needs-js { display: none; }
+  problem-lab:not([hidden]) { display: grid; gap: .8rem; }
+  .bar { display: flex; flex-wrap: wrap; align-items: center; gap: .6rem; }
+  fieldset { display: flex; margin: 0; margin-inline-end: auto; padding: 0; border: 1px solid var(--line); border-radius: var(--radius); }
+  legend { position: absolute; width: 1px; height: 1px; overflow: hidden; clip-path: inset(50%); }
+  label { position: relative; cursor: pointer; }
+  label input { position: absolute; inset: 0; opacity: 0; margin: 0; cursor: pointer; }
+  label span { display: block; padding: .5rem 1rem; line-height: 1.6; border-radius: 5px; }
+  label input:checked + span { background: var(--ink); color: var(--paper); }
+  label input:focus-visible + span { outline: 3px solid var(--band); outline-offset: 2px; }
+  .editor { border: 1px solid var(--line); border-radius: var(--radius); overflow: hidden; }
+  .editor:focus-within { border-color: var(--band); }
+  .stage:empty { display: none; }
+  @media (min-width: 64rem) { section { position: sticky; top: 1.5rem; align-self: start; max-height: calc(100vh - 3rem); overflow-y: auto; padding: 4px; margin: -4px; } }
+</style>
