@@ -272,7 +272,7 @@ Python 只在使用者第一次按「執行」時才下載和啟動。換頁會�
 |---|---|---|
 | 課程頁的 JavaScript | 壓縮後 50 KB 以內 | 建置結果 |
 | 寫題頁的 JavaScript（不含 Python） | 壓縮後 300 KB 以內 | 建置結果 |
-| Python 啟動 | 桌機 3 秒以內（不含下載） | Playwright |
+| Python 啟動 | 桌機 3 秒以內（不含下載）；CI 的共用機器較慢，只擋超過 10 秒 | Playwright |
 
 ### 5.4 部署
 
