@@ -2,7 +2,10 @@ import type { ErrorCode, Language, Stage } from '../judge/types.ts'
 import type { Level } from '../lib/problems.ts'
 
 const number = new Intl.NumberFormat('zh-TW', { maximumFractionDigits: 0 })
+const compact = new Intl.NumberFormat('zh-TW', { notation: 'compact', maximumSignificantDigits: 3 })
 const decimal = new Intl.NumberFormat('zh-TW', { maximumSignificantDigits: 2 })
+/** 很大的數字寫成「166 萬」「1 兆」 */
+const short = (value: number) => (value < 10_000 ? number.format(value) : compact.formatToParts(value).map(({ value: part }) => part).join(' ').replace(' . ', '.'))
 const small = (value: number) => (value < 10 ? decimal : number).format(value)
 
 const MINUTE = 60_000
@@ -83,14 +86,19 @@ export const zhTW = {
     marked: '已讀完',
     exercise: '改寫題',
     contents: '這一章',
+    next: '下一章',
+    finished: '六章都讀完了，去寫題目',
     exerciseLead: '這支程式答案是對的，但是太慢。把它改快。',
   },
   growth: {
     label: '片段數 n',
+    size: '資料量 n',
     pairs: '逐對比較',
     once: '記住看過的',
     steps: (count: string) => `${count} 步`,
+    roughSteps: (count: number) => (count < 10_000 ? `${short(count)} 步` : `${short(count)}步`),
     note: '以 Python 在瀏覽器裡的速度估算：每秒約 2,000 萬次比較，或查 1,000 萬次表。',
+    ordersNote: '橫軸是步驟數，每往右一格是 1,000 倍。時間以每秒 2,000 萬步估算。',
   },
   problem: {
     hints: '提示',

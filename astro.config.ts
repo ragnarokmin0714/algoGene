@@ -1,3 +1,4 @@
+import { satteri } from '@astrojs/markdown-satteri'
 import { defineConfig } from 'astro/config'
 
 export default defineConfig({
@@ -7,7 +8,13 @@ export default defineConfig({
   devToolbar: { enabled: false },
   // CSP 不允許行內的樣式表和腳本，全部輸出成檔案
   build: { inlineStylesheets: 'never' },
-  markdown: { shikiConfig: { theme: 'css-variables' } },
+  markdown: {
+    processor: satteri({
+      // 寬的表格在手機上要左右捲動；可以取得焦點，用鍵盤才捲得動
+      hastPlugins: [{ name: 'focusable-tables', element: { filter: ['table'], visit: (node, context) => { context.setProperty(node, 'tabIndex', 0) } } }],
+    }),
+    shikiConfig: { theme: 'css-variables' },
+  },
   vite: {
     build: { assetsInlineLimit: 0 },
     worker: {

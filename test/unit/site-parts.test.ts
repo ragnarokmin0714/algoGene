@@ -23,6 +23,12 @@ describe('duration', () => {
   ])('writes %d ms as %s', (ms, text) => { expect(t.duration(ms)).toBe(text) })
 })
 
+describe('roughSteps', () => {
+  it.each([
+    [1, '1 步'], [9966, '9,966 步'], [1_660_964, '166 萬步'], [1e10, '100 億步'], [1e12, '1 兆步'], [16_600, '1.66 萬步'],
+  ])('writes %d as %s', (count, text) => { expect(t.growth.roughSteps(count)).toBe(text) })
+})
+
 describe('gelMarkup', () => {
   it('draws the limit and leaves a stopped lane open', () => {
     const html = gelMarkup({

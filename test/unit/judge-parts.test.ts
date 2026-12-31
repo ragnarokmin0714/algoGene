@@ -32,7 +32,7 @@ describe('timeLimit', () => {
   it('scales with the reference but never drops below the floor', () => {
     expect(timeLimit(50)).toBe(50 * TIME_FACTOR)
     expect(timeLimit(0.2)).toBe(MIN_LIMIT_MS)
-    expect(timeLimit(50, 5)).toBe(250)
+    expect(timeLimit(100, 5)).toBe(500)
   })
 })
 

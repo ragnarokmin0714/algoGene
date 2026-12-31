@@ -6,17 +6,20 @@ import { chaptersIn, problemsIn } from '../../../lib/pages.ts'
 
 export async function getStaticPaths() {
   const pages = await Promise.all(LOCALES.map(async (locale) =>
-    (await chaptersIn(locale)).map((chapter) => ({ params: { locale, slug: chapter.data.slug }, props: { chapter } }))))
+    (await chaptersIn(locale)).map((chapter, i, all) => ({ params: { locale, slug: chapter.data.slug }, props: { chapter, next: all[i + 1] } }))))
   return pages.flat()
 }
 
 interface Props {
   chapter: CollectionEntry<'course'>
+  /** 最後一章沒有 */
+  next: CollectionEntry<'course'> | undefined
 }
 
 const locale = Astro.params.locale as Locale
 const t = messagesFor(locale)
 const { title, slug, order, summary, problems: ids } = Astro.props.chapter.data
+const { next } = Astro.props
 const { Content, headings } = await render(Astro.props.chapter)
 const exercises = (await problemsIn(locale)).filter(({ problem }) => ids.includes(problem.data.id))
 if (exercises.length !== ids.length) throw new Error(`${slug} 指到不存在的題目：${ids.join('、')}`)
@@ -40,6 +43,11 @@ if (exercises.length !== ids.length) throw new Error(`${slug} 指到不存在的
       </section>
     ))}
     <button class="button" type="button" data-chapter={`chapter:${slug}`}>{t.chapter.markDone}</button>
+    <p class="next">
+      {next
+        ? <>{t.chapter.next}：<a href={`/${locale}/course/${next.data.slug}/`}>{next.data.title}</a></>
+        : <a href={`/${locale}/#problems`}>{t.chapter.finished}</a>}
+    </p>
   </article>
 </Page>
 
@@ -63,7 +71,8 @@ if (exercises.length !== ids.length) throw new Error(`${slug} 指到不存在的
   nav li + li { margin-top: .45rem; }
   nav a { color: var(--muted); text-decoration: none; }
   nav a:hover { color: var(--band); }
-  .exercise { max-width: 42rem; margin-block: 3.5rem 2rem; padding: 1.25rem 1.4rem; background: var(--gel); border-radius: var(--radius); }
+  .exercise { width: 100%; max-width: 42rem; margin-block: 3.5rem 2rem; padding: 1.25rem 1.4rem; background: var(--gel); border-radius: var(--radius); }
   .exercise h2 { font-size: 1.2rem; }
   .exercise p { margin-top: .4rem; }
+  .next { margin-top: 1.5rem; }
 </style>
