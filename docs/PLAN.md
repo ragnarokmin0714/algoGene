@@ -392,6 +392,97 @@ podman run --rm \
 
 如果要公開判 Rust / Go / Java，最大的風險是**沙箱被濫用**（挖礦、fork bomb、嘗試逃逸），runner 必須放在獨立的機器或 VM。
 
+#### 動工前要先做的
+
+有功能真的需要後端才動工（跨裝置同步、站方出錢的 AI）。在那之前靜態網站比較省事，也沒有額度可以被耗光。
+
+- [ ] **買網域，並關掉 `workers.dev`**（`"workers_dev": false`）。防火牆規則和頻率限制只能設在自己的網域；留著舊網址，攻擊者就能繞過去
+- [ ] **只有 `/api/*` 執行程式碼**，其他仍是靜態檔案。每天的額度被耗光時，只有登入、同步和 AI 停擺，課程和判題照常
+- [ ] **縮小判題 Worker 的連線範圍**：`/judge/*` 的 `connect-src 'self'` 改成 `connect-src https://<網域>/pyodide/`。不改的話，使用者貼上的程式能用他的登入身分呼叫 `/api/*`（2026-12-31 在 Chromium、Firefox、WebKit 實測：`'self'` 打得到，改成路徑後會被擋，`/pyodide/` 仍可下載）
+- [ ] 在防火牆設好 `/api/*` 的規則。被防火牆擋下的請求不算 Worker 的執行次數
+- [ ] 重新評估 §5.1 的暴露等級：有帳號就是收了別人的資料
+- [ ] 一起改 `CLAUDE.md` 的「沒有後端」和 §5.4 的「不加 Worker 程式碼」
+
+免費的頻率限制只能設 1 條，計算和封鎖都是 10 秒。就算設成 10 秒 10 次，一個 IP 一直打，一天仍能用掉約 8.6 萬次，所以主要靠上面第二點，不是靠它。
+
+#### 免費額度（2026-12-31）
+
+| 產品 | 額度 | 超過時 |
+|---|---|---|
+| [Workers](https://developers.cloudflare.com/workers/platform/limits/) | 每天 100,000 次請求，每次 10 ms CPU（等資料庫和 AI 不算） | 回錯誤，00:00 UTC 重算 |
+| [D1](https://developers.cloudflare.com/d1/platform/pricing/)（SQLite） | 每天讀 500 萬列、寫 10 萬列；共 5 GB，單一資料庫 500 MB | 回錯誤，00:00 UTC 重算；容量滿了要先刪資料 |
+
+免費方案不會產生帳單。升級付費（每月最低 5 美元）時要同時設[支出上限](https://developers.cloudflare.com/workers/platform/spend-management/)；它只管 Worker 的請求和 CPU，不含 D1。
+
+#### 部署步驟
+
+設定和本機測試在 wrangler 4.177.0 試過；標「☁️」的要用 Cloudflare 帳號，還沒跑過。
+
+1. ☁️ 登入並建立資料庫，記下印出的 `database_id`（不是密碼，可以 commit）：
+
+   ```bash
+   pnpm exec wrangler login --device   # 遠端機器用 --device，在自己電腦的瀏覽器確認
+   pnpm exec wrangler d1 create algogene --location apac
+   ```
+
+2. `wrangler.jsonc` 加上程式的進入點、`/api/*` 的路由和資料庫：
+
+   ```jsonc
+   "main": "src/server/index.ts",
+   "assets": {
+     "directory": "./dist",
+     "not_found_handling": "404-page",
+     "run_worker_first": ["/api/*"]
+   },
+   "d1_databases": [
+     { "binding": "DB", "database_name": "algogene", "database_id": "…" }
+   ]
+   ```
+
+3. 用 `pnpm exec wrangler d1 migrations create algogene create_progress` 產生 SQL 檔，寫入資料表：
+
+   ```sql
+   CREATE TABLE progress (
+     user_id TEXT NOT NULL,
+     problem_id TEXT NOT NULL,
+     solved_at TEXT NOT NULL,
+     PRIMARY KEY (user_id, problem_id)
+   );
+   ```
+
+4. 寫 `src/server/index.ts`。查詢一律用參數，不拼字串：
+
+   ```ts
+   const { results } = await env.DB
+     .prepare('SELECT problem_id, solved_at FROM progress WHERE user_id = ?')
+     .bind(userId)
+     .all()
+   ```
+
+5. 在本機測試：
+
+   ```bash
+   pnpm exec wrangler types                                 # 產生 env.DB 的型別
+   pnpm exec wrangler d1 migrations apply algogene --local
+   pnpm build && pnpm preview
+   ```
+
+6. ☁️ 上線，先更新資料庫再部署程式：
+
+   ```bash
+   pnpm exec wrangler d1 migrations apply algogene --remote
+   pnpm exec wrangler deploy
+   ```
+
+7. 改由 CI 部署：部署用的權杖加上 D1 的編輯權限，`deploy` job 在部署前先套用 migration
+
+注意：
+
+- 金鑰（GitHub OAuth、Anthropic）用 `pnpm exec wrangler secret put <名稱>` 存，本機放 `.dev.vars`（已在 `.gitignore`）
+- `_headers` 只套用到靜態檔案，API 的回應要在程式裡自己加安全標頭
+- 退回舊版程式時，資料庫不會跟著退。改資料表先只加欄位，新版穩定後再刪舊的
+- 資料庫改壞了，可以用 [Time Travel](https://developers.cloudflare.com/d1/reference/time-travel/) 還原，免費方案保留 7 天
+
 ---
 
 ## 10. 與 borrowborne 的關係
@@ -417,6 +508,6 @@ borrowborne 的演算法地牢（`content/chapters/09-algorithm-dungeon.ron`）�
 ## 11. 待決事項
 
 - [ ] 授權：程式碼 MIT，課程與題目內容 CC BY-SA 4.0？**收第一份外部投稿之前**要定，之後要改得問過每一位投稿者
-- [ ] 正式網址：用 `*.workers.dev`，還是買網域（正式公開前決定）
+- [ ] 正式網址：用 `*.workers.dev`，還是買網域（正式公開前決定；要加後端就得買，見 §9.2）
 - [ ] 每個等級預計題數
 - [ ] 樹、鏈結串列、圖的 JSON 表示法（Phase 3 前決定）
