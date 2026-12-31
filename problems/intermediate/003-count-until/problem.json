@@ -1,0 +1,12 @@
+{
+  "$schema": "../../../schema/problem.schema.json",
+  "id": "count-until",
+  "function": "count_until",
+  "params": [
+    { "name": "times", "type": "int[]" },
+    { "name": "moments", "type": "int[]" }
+  ],
+  "returns": "int[]",
+  "checker": "exact",
+  "stress": { "seed": 1303 }
+}

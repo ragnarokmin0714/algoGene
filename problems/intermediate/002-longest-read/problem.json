@@ -1,0 +1,12 @@
+{
+  "$schema": "../../../schema/problem.schema.json",
+  "id": "longest-read",
+  "function": "longest_read",
+  "params": [
+    { "name": "sequence", "type": "string" },
+    { "name": "allowed", "type": "int" }
+  ],
+  "returns": "int",
+  "checker": "exact",
+  "stress": { "seed": 1202 }
+}

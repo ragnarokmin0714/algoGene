@@ -1,0 +1,11 @@
+{
+  "cases": [
+    { "input": { "sequence": "ACNGTNNA", "allowed": 1 }, "expected": 5 },
+    { "input": { "sequence": "NNN", "allowed": 0 }, "expected": 0 },
+    { "input": { "sequence": "ANCNG", "allowed": 2 }, "expected": 5 },
+    { "input": { "sequence": "A", "allowed": 0 }, "expected": 1 },
+    { "input": { "sequence": "NACGTACN", "allowed": 0 }, "expected": 6 },
+    { "input": { "sequence": "NNACNNNGTT", "allowed": 2 }, "expected": 5 },
+    { "input": { "sequence": "ACGT", "allowed": 100 }, "expected": 4 }
+  ]
+}

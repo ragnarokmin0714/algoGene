@@ -1,0 +1,11 @@
+{
+  "cases": [
+    { "input": { "doses": [10, 22, 28, 29, 30, 40], "target": 54 }, "expected": 2 },
+    { "input": { "doses": [5, 5], "target": 10 }, "expected": 0 },
+    { "input": { "doses": [1, 2, 3], "target": 100 }, "expected": 95 },
+    { "input": { "doses": [50, 60, 70], "target": 0 }, "expected": 110 },
+    { "input": { "doses": [1, 4, 6, 13, 20], "target": 18 }, "expected": 1 },
+    { "input": { "doses": [0, 0, 1000000000, 1000000000], "target": 1000000000 }, "expected": 0 },
+    { "input": { "doses": [3, 8, 8, 21], "target": 15 }, "expected": 1 }
+  ]
+}

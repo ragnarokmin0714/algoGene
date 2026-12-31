@@ -60,7 +60,7 @@ export function createEditor({ host, label, helpId, onChange, onRun }: EditorOpt
   const run = Prec.highest(keymap.of([{ key: 'Mod-Enter', run: () => { onRun(); return true } }]))
   const extensions = [
     run, basicSetup, keymap.of([indentWithTab]), EditorView.lineWrapping, theme, syntaxHighlighting(colors),
-    EditorView.contentAttributes.of({ 'aria-label': label, 'aria-describedby': helpId }),
+    EditorView.contentAttributes.of({ tabindex: '0', 'aria-label': label, 'aria-describedby': helpId }),
     EditorView.updateListener.of((update) => { if (update.docChanged) onChange(update.state.doc.toString()) }),
   ]
   const view = new EditorView({ parent: root, root })

@@ -1,0 +1,10 @@
+{
+  "cases": [
+    { "input": { "structure": "((..))" }, "expected": [5, 4, -1, -1, 1, 0] },
+    { "input": { "structure": "().()" }, "expected": [1, 0, -1, 4, 3] },
+    { "input": { "structure": "..." }, "expected": [-1, -1, -1] },
+    { "input": { "structure": "()" }, "expected": [1, 0] },
+    { "input": { "structure": "(()())" }, "expected": [5, 2, 1, 4, 3, 0] },
+    { "input": { "structure": ".(.(.).)." }, "expected": [-1, 7, -1, 5, -1, 3, -1, 1, -1] }
+  ]
+}

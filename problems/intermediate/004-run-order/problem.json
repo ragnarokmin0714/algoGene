@@ -1,0 +1,12 @@
+{
+  "$schema": "../../../schema/problem.schema.json",
+  "id": "run-order",
+  "function": "run_order",
+  "params": [
+    { "name": "count", "type": "int" },
+    { "name": "conflicts", "type": "int[][]" }
+  ],
+  "returns": "int",
+  "checker": "exact",
+  "stress": { "seed": 1404 }
+}

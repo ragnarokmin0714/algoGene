@@ -1,0 +1,9 @@
+{
+  "$schema": "../../../schema/problem.schema.json",
+  "id": "base-pairs",
+  "function": "base_pairs",
+  "params": [{ "name": "structure", "type": "string" }],
+  "returns": "int[]",
+  "checker": "exact",
+  "stress": { "seed": 1505 }
+}

@@ -1,0 +1,11 @@
+{
+  "cases": [
+    { "input": { "count": 3, "conflicts": [[0, 1]] }, "expected": 2 },
+    { "input": { "count": 3, "conflicts": [] }, "expected": 6 },
+    { "input": { "count": 2, "conflicts": [[0, 1]] }, "expected": 0 },
+    { "input": { "count": 1, "conflicts": [] }, "expected": 1 },
+    { "input": { "count": 4, "conflicts": [[0, 1], [1, 2], [2, 3]] }, "expected": 2 },
+    { "input": { "count": 4, "conflicts": [[3, 0]] }, "expected": 12 },
+    { "input": { "count": 5, "conflicts": [[0, 1], [0, 2], [0, 3], [0, 4]] }, "expected": 0 }
+  ]
+}
