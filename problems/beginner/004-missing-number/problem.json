@@ -1,0 +1,9 @@
+{
+  "$schema": "../../../schema/problem.schema.json",
+  "id": "missing-number",
+  "function": "missing_number",
+  "params": [{ "name": "samples", "type": "int[]" }],
+  "returns": "int",
+  "checker": "exact",
+  "stress": { "seed": 404 }
+}

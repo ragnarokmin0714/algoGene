@@ -1,0 +1,12 @@
+{
+  "cases": [
+    { "input": { "first": "GATTACA", "second": "TACATAG" }, "expected": true },
+    { "input": { "first": "AAC", "second": "ACC" }, "expected": false },
+    { "input": { "first": "GC", "second": "GCG" }, "expected": false },
+    { "input": { "first": "GCG", "second": "GC" }, "expected": false },
+    { "input": { "first": "T", "second": "T" }, "expected": true },
+    { "input": { "first": "A", "second": "T" }, "expected": false },
+    { "input": { "first": "AACCGGTT", "second": "TGCATGCA" }, "expected": true },
+    { "input": { "first": "AAAA", "second": "AAAC" }, "expected": false }
+  ]
+}

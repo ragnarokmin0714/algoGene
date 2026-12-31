@@ -1,0 +1,9 @@
+{
+  "$schema": "../../../schema/problem.schema.json",
+  "id": "first-unique",
+  "function": "first_unique",
+  "params": [{ "name": "labels", "type": "int[]" }],
+  "returns": "int",
+  "checker": "exact",
+  "stress": { "seed": 606 }
+}

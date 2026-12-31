@@ -6,8 +6,11 @@
  */
 export const TIME_FACTOR = 30
 
-/** 參考解答太快時，倍數會放大計時誤差，所以限制不低於這個值 */
-export const MIN_LIMIT_MS = 100
+/**
+ * 參考解答太快時，倍數會放大計時誤差，所以限制不低於這個值。
+ * 也不能太低：missing-number 的參考解答只要 2 ms，一樣算好的排序解法卻要 33 ms，慢的電腦會更久。
+ */
+export const MIN_LIMIT_MS = 300
 
 /** 一般測資很小，超過這個時間幾乎都是無窮迴圈 */
 export const CASE_LIMIT_MS = 2000

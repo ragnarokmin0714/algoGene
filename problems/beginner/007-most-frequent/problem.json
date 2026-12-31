@@ -1,0 +1,9 @@
+{
+  "$schema": "../../../schema/problem.schema.json",
+  "id": "most-frequent",
+  "function": "most_frequent",
+  "params": [{ "name": "codes", "type": "int[]" }],
+  "returns": "int",
+  "checker": "exact",
+  "stress": { "seed": 707 }
+}

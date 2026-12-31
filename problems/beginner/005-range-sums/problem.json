@@ -1,0 +1,12 @@
+{
+  "$schema": "../../../schema/problem.schema.json",
+  "id": "range-sums",
+  "function": "range_sums",
+  "params": [
+    { "name": "readings", "type": "int[]" },
+    { "name": "ranges", "type": "int[][]" }
+  ],
+  "returns": "int[]",
+  "checker": "exact",
+  "stress": { "seed": 505 }
+}

@@ -1,0 +1,11 @@
+{
+  "cases": [
+    { "input": { "codes": [12, 5, 12, 8, 5, 12] }, "expected": 12 },
+    { "input": { "codes": [9, 4, 4, 9, 7] }, "expected": 4 },
+    { "input": { "codes": [30] }, "expected": 30 },
+    { "input": { "codes": [8, 6, 7] }, "expected": 6 },
+    { "input": { "codes": [2, 100, 100, 2, 100] }, "expected": 100 },
+    { "input": { "codes": [10, 9, 10, 9] }, "expected": 9 },
+    { "input": { "codes": [1000000000, 1000000000, 1] }, "expected": 1000000000 }
+  ]
+}

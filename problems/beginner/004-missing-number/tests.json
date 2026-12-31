@@ -1,0 +1,10 @@
+{
+  "cases": [
+    { "input": { "samples": [3, 0, 1] }, "expected": 2 },
+    { "input": { "samples": [0, 1] }, "expected": 2 },
+    { "input": { "samples": [1] }, "expected": 0 },
+    { "input": { "samples": [0] }, "expected": 1 },
+    { "input": { "samples": [9, 6, 4, 2, 3, 5, 7, 0, 1] }, "expected": 8 },
+    { "input": { "samples": [5, 4, 3, 2, 1] }, "expected": 0 }
+  ]
+}

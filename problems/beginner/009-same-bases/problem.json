@@ -1,0 +1,12 @@
+{
+  "$schema": "../../../schema/problem.schema.json",
+  "id": "same-bases",
+  "function": "same_bases",
+  "params": [
+    { "name": "first", "type": "string" },
+    { "name": "second", "type": "string" }
+  ],
+  "returns": "bool",
+  "checker": "exact",
+  "stress": { "seed": 909 }
+}

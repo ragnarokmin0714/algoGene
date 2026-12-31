@@ -1,0 +1,9 @@
+{
+  "$schema": "../../../schema/problem.schema.json",
+  "id": "best-gain",
+  "function": "best_gain",
+  "params": [{ "name": "counts", "type": "int[]" }],
+  "returns": "int",
+  "checker": "exact",
+  "stress": { "seed": 303 }
+}

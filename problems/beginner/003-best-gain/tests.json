@@ -1,0 +1,12 @@
+{
+  "cases": [
+    { "input": { "counts": [70, 20, 55, 30, 90, 60] }, "expected": 70 },
+    { "input": { "counts": [90, 40, 50, 10] }, "expected": 10 },
+    { "input": { "counts": [80, 60, 30] }, "expected": 0 },
+    { "input": { "counts": [25] }, "expected": 0 },
+    { "input": { "counts": [12, 12, 12] }, "expected": 0 },
+    { "input": { "counts": [30, 95, 5, 40, 80] }, "expected": 75 },
+    { "input": { "counts": [40, 100, 10, 60] }, "expected": 60 },
+    { "input": { "counts": [0, 1000000000] }, "expected": 1000000000 }
+  ]
+}

@@ -1,0 +1,12 @@
+{
+  "$schema": "../../../schema/problem.schema.json",
+  "id": "common-samples",
+  "function": "common_samples",
+  "params": [
+    { "name": "first", "type": "int[]" },
+    { "name": "second", "type": "int[]" }
+  ],
+  "returns": "int[]",
+  "checker": "unordered",
+  "stress": { "seed": 808 }
+}

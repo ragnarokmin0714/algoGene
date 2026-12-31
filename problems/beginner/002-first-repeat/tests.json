@@ -1,0 +1,11 @@
+{
+  "cases": [
+    { "input": { "labels": [31, 7, 12, 7, 31] }, "expected": 7 },
+    { "input": { "labels": [5, 5, 5] }, "expected": 5 },
+    { "input": { "labels": [8, 3, 9] }, "expected": -1 },
+    { "input": { "labels": [42] }, "expected": -1 },
+    { "input": { "labels": [1, 2, 3, 4, 1] }, "expected": 1 },
+    { "input": { "labels": [9, 4, 6, 6, 4, 9] }, "expected": 6 },
+    { "input": { "labels": [1000000000, 1, 999999999, 1000000000] }, "expected": 1000000000 }
+  ]
+}
