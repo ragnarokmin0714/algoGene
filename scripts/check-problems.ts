@@ -5,9 +5,12 @@
  *
  * 用法：pnpm check:problems [題目 id…]
  */
+import { execFile } from 'node:child_process'
 import { existsSync, readFileSync } from 'node:fs'
+import { availableParallelism } from 'node:os'
 import path from 'node:path'
 import { pathToFileURL } from 'node:url'
+import { promisify } from 'node:util'
 import { isCorrect } from '../src/judge/compare.ts'
 import { Judge, type Baseline } from '../src/judge/judge.ts'
 import { ACCEPTED_SHARE, SLOW_FACTOR, timeLimit } from '../src/judge/limits.ts'
@@ -116,11 +119,7 @@ async function checkGenerator(problem: JudgeProblem): Promise<void> {
   }
 }
 
-const wanted = process.argv.slice(2)
-const problems = loadProblems(root).filter((problem) => wanted.length === 0 || wanted.includes(problem.data.id))
-if (problems.length === 0) throw new Error('找不到題目')
-
-for (const source of problems) {
+async function check(source: Problem): Promise<void> {
   console.log(`\n${source.data.id}（${source.folder}）`)
   const problem = await toJudgeProblem(source)
   const session = new Session(spawnNodeWorker)
@@ -133,5 +132,33 @@ for (const source of problems) {
   await checkSlow(problem, source, judge, session)
   session.dispose()
 }
-console.log(failures === 0 ? '\n全部通過' : `\n${failures} 項沒過`)
+
+/** 每一題用另一個程序檢查，同時跑幾題。每題要用到兩個核心，太多會互相拖慢，量到的時間就不準 */
+async function checkInParallel(ids: string[]): Promise<void> {
+  const waiting = [...ids]
+  const next = async (): Promise<void> => {
+    const id = waiting.shift()
+    if (id === undefined) return
+    try {
+      process.stdout.write((await promisify(execFile)(process.execPath, [import.meta.filename, id])).stdout)
+    } catch (error) {
+      failures++
+      const { stdout = '', stderr = '' } = error as { stdout?: string, stderr?: string }
+      process.stdout.write(stdout + stderr)
+    }
+    return next()
+  }
+  await Promise.all(Array.from({ length: Math.min(4, Math.max(1, Math.floor(availableParallelism() / 2))) }, next))
+}
+
+const wanted = process.argv.slice(2)
+const problems = loadProblems(root).filter((problem) => wanted.length === 0 || wanted.includes(problem.data.id))
+if (problems.length === 0) throw new Error('找不到題目')
+
+const [only, ...rest] = problems
+if (only && rest.length === 0) await check(only)
+else {
+  await checkInParallel(problems.map((problem) => problem.data.id))
+  console.log(failures === 0 ? `\n${problems.length} 題全部通過` : `\n${failures} 題沒過`)
+}
 process.exitCode = failures === 0 ? 0 : 1
